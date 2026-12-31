@@ -16,6 +16,8 @@ mod platform;
 mod platform;
 
 use platform::shell_execute;
+#[cfg(any(windows,test))]
+mod panel;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InstalledApp {
@@ -41,23 +43,6 @@ pub struct AppCatalog {
 }
 
 impl AppCatalog {
-    /// Only an explicit, complete request may launch a known app. No arbitrary arguments.
-    #[cfg(windows)]
-    pub fn launch_inactive(&self, text: &str) -> Result<String> {
-        let Some((name, false)) = boruai_core::turkish::launch(text) else {
-            return Err(anyhow!("Tek bir uygulama adı söyle."));
-        };
-        let target = match name {
-            "calc" => "calc.exe".to_owned(),
-            "notepad" => "notepad.exe".to_owned(),
-            "explorer" => "explorer.exe".to_owned(),
-            _ => self.apps.read().iter().find(|a| a.name.eq_ignore_ascii_case(name))
-                .map(|a| a.launch_target.clone()).ok_or_else(||anyhow!("{name} bulunamadı"))?,
-        };
-        platform::launch_inactive(&target)?;
-        Ok(format!("{name} için açma isteği gönderildi."))
-    }
-
     pub fn new_indexed() -> Self {
         let catalog = Self::default();
         catalog.refresh_fast();

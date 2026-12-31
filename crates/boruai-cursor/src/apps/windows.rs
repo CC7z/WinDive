@@ -1,12 +1,12 @@
 //! Start Menu, Store app and `ShellExecute` launching.
-use super::{is_self_app_name, AppCatalog, InstalledApp};
-use anyhow::{anyhow, Context, Result};
+use super::{AppCatalog, InstalledApp, is_self_app_name};
+use anyhow::{Context, Result, anyhow};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use windows::core::PCWSTR;
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+use windows::core::PCWSTR;
 
 /// Instant apps and aliases.
 pub(super) const BUILTINS: &[(&str, &str)] = &[
@@ -36,6 +36,58 @@ pub(super) fn scan_installed(map: &mut HashMap<String, InstalledApp>) {
     }
     for dir in start_dirs {
         scan_start_menu_dir(&dir, 0, map);
+    }
+    for key in ["USERPROFILE", "PUBLIC", "OneDrive"] {
+        if let Some(root) = std::env::var_os(key) {
+            scan_start_menu_dir(&PathBuf::from(root).join("Desktop"), 3, map);
+        }
+    }
+    let mut roots = Vec::new();
+    use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegGetValueW};
+    use windows::core::w;
+    let mut buf = [0u16; 2048];
+    let mut size = std::mem::size_of_val(&buf) as u32;
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            w!(r"Software\Valve\Steam"),
+            w!("SteamPath"),
+            RRF_RT_REG_SZ,
+            None,
+            Some(buf.as_mut_ptr().cast()),
+            Some(&mut size),
+        )
+    };
+    if status.is_ok() {
+        let path = PathBuf::from(String::from_utf16_lossy(
+            &buf[..buf.iter().position(|c| *c == 0).unwrap_or(buf.len())],
+        ));
+        if path.is_absolute() {
+            roots.push(path)
+        }
+    }
+    for key in ["ProgramFiles(x86)", "ProgramFiles"] {
+        if let Some(path) = std::env::var_os(key) {
+            roots.push(PathBuf::from(path).join("Steam"))
+        }
+    }
+    for root in roots {
+        let steam = root.join("steam.exe");
+        if !steam.is_file() {
+            continue;
+        }
+        map.insert(
+            "steam".into(),
+            InstalledApp {
+                name: "Steam".into(),
+                launch_target: steam.to_string_lossy().into_owned(),
+                source: "steam".into(),
+            },
+        );
+        for game in super::panel::steam_games(&root) {
+            map.entry(game.name.to_ascii_lowercase()).or_insert(game);
+        }
+        break;
     }
 }
 
@@ -94,7 +146,11 @@ fn index_start_apps_uwp(catalog: &AppCatalog) {
             });
         }
     }
-    guard.sort_by(|a, b| a.name.to_ascii_lowercase().cmp(&b.name.to_ascii_lowercase()));
+    guard.sort_by(|a, b| {
+        a.name
+            .to_ascii_lowercase()
+            .cmp(&b.name.to_ascii_lowercase())
+    });
 }
 
 pub(super) fn alias(query: &str) -> Option<&'static str> {
@@ -176,6 +232,31 @@ fn scan_start_menu_dir(dir: &Path, depth: usize, out: &mut HashMap<String, Insta
             scan_start_menu_dir(&path, depth + 1, out);
         } else if path
             .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("url"))
+        {
+            // Steam desktop shortcuts contain a protocol URL. Only use numeric game IDs.
+            let Ok(data) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            let Some(id) = data.lines().find_map(|line| {
+                line.trim()
+                    .strip_prefix("URL=steam://rungameid/")?
+                    .parse::<u32>()
+                    .ok()
+            }) else {
+                continue;
+            };
+            let Some(name) = path.file_stem().and_then(|s| s.to_str()) else {
+                continue;
+            };
+            out.entry(name.to_ascii_lowercase())
+                .or_insert_with(|| InstalledApp {
+                    name: name.into(),
+                    launch_target: format!("steam://rungameid/{id}"),
+                    source: "steam".into(),
+                });
+        } else if path
+            .extension()
             .and_then(|e| e.to_str())
             .is_some_and(|e| e.eq_ignore_ascii_case("lnk"))
         {
@@ -203,10 +284,18 @@ pub(super) fn shell_execute(target: &str, args: Option<&str>) -> Result<()> {
 }
 
 pub(super) fn launch_inactive(target: &str) -> Result<()> {
-    open_with_mode(target, None, windows::Win32::UI::WindowsAndMessaging::SW_SHOWNOACTIVATE)
+    open_with_mode(
+        target,
+        None,
+        windows::Win32::UI::WindowsAndMessaging::SW_SHOWNOACTIVATE,
+    )
 }
 
-fn open_with_mode(target: &str, args: Option<&str>, mode: windows::Win32::UI::WindowsAndMessaging::SHOW_WINDOW_CMD) -> Result<()> {
+fn open_with_mode(
+    target: &str,
+    args: Option<&str>,
+    mode: windows::Win32::UI::WindowsAndMessaging::SHOW_WINDOW_CMD,
+) -> Result<()> {
     let op: Vec<u16> = "open\0".encode_utf16().collect();
     let file: Vec<u16> = target.encode_utf16().chain(std::iter::once(0)).collect();
     let params_vec: Option<Vec<u16>> = args

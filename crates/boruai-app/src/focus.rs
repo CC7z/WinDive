@@ -19,7 +19,7 @@ pub struct Options {
     pub keys_stdin: bool,
 }
 
-const HELP: &str = "BörüAI  ·  Komutlar\nHesapla 25 x 4  ·  Not al süt\nHatırla adım: Deniz  ·  Hatırlat adım\nKayda başla sabah  ·  Kaydı bitir\nGörev sabah  ·  Hareket öğren sabah\nBu ne?  ·  Dur  ·  Uyandırmayı öğret  ·  API durumu  ·  Ayarlar";
+const HELP: &str = "BörüAI  ·  Komutlar\nSteam ve Discord aç  ·  Not al süt\nHatırla adım: Deniz  ·  Hatırlat adım\nKayda başla sabah  ·  Kaydı bitir\nGörev sabah  ·  Hareket öğren sabah\nBu ne?  ·  Dur  ·  Uyandırmayı öğret  ·  API durumu  ·  Ayarlar";
 
 pub fn run(rt: Runtime, opts: Options) -> Result<()> {
     let pool = if opts.keys_stdin {
@@ -122,19 +122,29 @@ async fn command(
         _ => {}
     }
     #[cfg(windows)]
-    if turkish::launch(text).is_some() {
+    let launch = AppCatalog::panel_launch_request(text);
+    #[cfg(not(windows))]
+    let launch = false;
+    // Preserve structured local commands such as "not al Steam aç".
+    if !(launch && boruai_agent::background::prefixed(text)) {
+        if let Some(out) = local.handle(text, preview).await? {
+            return Ok(out);
+        }
+    }
+    #[cfg(windows)]
+    if launch {
         let request = text.to_string();
         return tokio::task::spawn_blocking(move || {
-            static APPS: std::sync::OnceLock<AppCatalog> = std::sync::OnceLock::new();
-            APPS.get_or_init(AppCatalog::new_indexed)
-                .launch_inactive(&request)
-        })
-        .await?;
-    }
-    if let Some(out) = local.handle(text, preview).await? {
-        return Ok(out);
+            panel_apps().launch_inactive(&request)
+        }).await?;
     }
     pool.ask(text, send).await
+}
+
+#[cfg(windows)]
+fn panel_apps() -> &'static AppCatalog {
+    static APPS: std::sync::OnceLock<AppCatalog> = std::sync::OnceLock::new();
+    APPS.get_or_init(AppCatalog::new_indexed)
 }
 
 #[cfg(windows)]
@@ -142,6 +152,7 @@ fn panel(rt: Runtime, pool: FreePool, local: Local) -> Result<()> {
     let Some(instance) = instance::claim(&AppConfig::config_path()) else {
         return Ok(());
     };
+    rt.spawn_blocking(panel_apps);
     let mut config = AppConfig::load();
     config.notch_mode = boruai_core::NotchMode::Compact;
     config.floating_notch = true;
