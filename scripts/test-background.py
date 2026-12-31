@@ -58,7 +58,7 @@ def main(exe):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     plan = {"steps": [
         {"op": "web", "url": f"http://127.0.0.1:{server.server_port}/", "steps": [
-            {"op": "fill", "selector": "#draft", "value": "Merhaba Börü"},
+            {"op": "fill", "selector": "#draft", "value": "Merhaba BörüAI"},
             {"op": "click", "selector": "button"},
             {"op": "read", "selector": "output"}
         ]},
@@ -98,13 +98,13 @@ def main(exe):
                 assert chars > before, "No simultaneous text input"
                 result = process.stdout.read()
                 print(result)
-                assert process.returncode == 0 and "Merhaba Börü" in result
+                assert process.returncode == 0 and "Merhaba BörüAI" in result
             finally:
                 if process.poll() is None:
                     process.kill()
                 process.wait()
             src.unlink(missing_ok=True)
-        assert (data / "notlar.txt").read_text().splitlines() == ["Merhaba Börü"] * len(cases)
+        assert (data / "notlar.txt").read_text().splitlines() == ["Merhaba BörüAI"] * len(cases)
         assert (data / "tablo.csv").read_text().splitlines() == ['"test","36"'] * len(cases)
         assert desktop() == original
         assert chars > 0 and entry.get() == "foreground" + "a" * chars
@@ -115,4 +115,4 @@ def main(exe):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "target/debug/buadive")
+    main(sys.argv[1] if len(sys.argv) > 1 else "target/debug/BörüAI")

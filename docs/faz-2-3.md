@@ -1,14 +1,14 @@
-# Börü | Faz 2 ve 3
+# BörüAI | Faz 2 ve 3
 
 ## İlk çalıştırma
 
-Windows x64 için imzasız geliştirme paketini bir klasöre çıkarın. Önce eski Börü veya BUA Dive oturumunu tepsiden kapatın. Ses ayarlarını denemek için `buadive.exe` dosyasını açabilirsiniz. Bulut yönlendiricisini kullanmak için uygulamayı her seferinde aşağıdaki başlatıcıyla açın.
+Windows x64 için imzasız geliştirme paketini bir klasöre çıkarın. Önce eski BörüAI veya BörüAI oturumunu tepsiden kapatın. Ses ayarlarını denemek için `BörüAI.exe` dosyasını açabilirsiniz. Bulut yönlendiricisini kullanmak için uygulamayı her seferinde aşağıdaki başlatıcıyla açın.
 
 ### Ücretsiz profille başlama
 
-1. Paket klasöründe PowerShell açıp aşağıdaki komutu çalıştırın. Kaynaktan çalıştırıyorsanız betik `scripts` dizinindedir ve ayrıca `-Exe .\target\debug\buadive.exe` gerekir.
+1. Paket klasöründe PowerShell açıp aşağıdaki komutu çalıştırın. Kaynaktan çalıştırıyorsanız betik `scripts` dizinindedir ve ayrıca `-Exe .\target\debug\BörüAI.exe` gerekir.
 2. Model kimliği olarak `openrouter/free` veya hesabınızdaki bir `:free` modelini girin. Güçlü model alanı isteğe bağlıdır. Ekran görüntüsü göndermeyi kabul ediyorsanız ve model destekliyorsa görüntü sorusuna `e` yazın. API anahtarı gizli girilir.
-3. **Settings → Model → OpenAI (BYOK)** altında **Börü Router** seçeneğini açıp **Save** düğmesine basın. OpenAI anahtarı gerekmez. Bağlantı testi de kotayı kullanır. Yerel üretken model istemiyorsanız **Ultra-fast** kapalı kalsın.
+3. **Settings → Model → OpenAI (BYOK)** altında **BörüAI Router** seçeneğini açıp **Save** düğmesine basın. OpenAI anahtarı gerekmez. Bağlantı testi de kotayı kullanır. Yerel üretken model istemiyorsanız **Ultra-fast** kapalı kalsın.
 
 ```powershell
 .\start-boru.ps1 -Provider OPENROUTER -Limit 100
@@ -37,13 +37,13 @@ Bir sağlayıcı kota veya bağlantı hatası verirse yanıt metni başlamadan d
 | `BORU_ALLOW_PAID` | 1 veya betikte `-AllowPaid` ücretli modelleri de açar. NVIDIA ve xAI bu izin olmadan seçilmez. |
 | `BORU_REQUEST_LIMIT` | Süreç başına yönlendirici deneme sınırı. Varsayılan 100. Elle 0 verilirse tüm istekler engellenir. |
 
-Betik bu değişkenleri kendi sorularından oluşturur. Değişkenleri kendiniz ayarladıysanız aynı terminalde doğrudan `.\buadive.exe gui` çalıştırın. Sayaç uygulama kapanınca sıfırlanır. Hata ve yedek denemeleri sayılır. Bu sınır sağlayıcı faturası veya günlük kota takibi yapmaz. Ücretler, veri işleme koşulları ve ücretsiz erişim sağlayıcıya bağlıdır. Sohbet aboneliği tek başına API erişimini garanti etmez.
+Betik bu değişkenleri kendi sorularından oluşturur. Değişkenleri kendiniz ayarladıysanız aynı terminalde doğrudan `.\BörüAI.exe gui` çalıştırın. Sayaç uygulama kapanınca sıfırlanır. Hata ve yedek denemeleri sayılır. Bu sınır sağlayıcı faturası veya günlük kota takibi yapmaz. Ücretler, veri işleme koşulları ve ücretsiz erişim sağlayıcıya bağlıdır. Sohbet aboneliği tek başına API erişimini garanti etmez.
 
 ## Türkçe konuşma
 
-**Settings → Voice → Whisper Small (Türkçe)** seçin ve yerel ses paketini indirin. Çok dilli Whisper Small ağırlıkları yaklaşık 194 MB. **Wake with “Börü”** seçeneğini açın. İsterseniz **Yanıtları Türkçe seslendir** seçeneğini de açın. Bunun için Windows'ta System.Speech tarafından görülebilen bir Türkçe masaüstü sesi (tr-TR) gerekir.
+**Settings → Voice → Whisper Small (Türkçe)** seçin ve yerel ses paketini indirin. Çok dilli Whisper Small ağırlıkları yaklaşık 194 MB. **Wake with “BörüAI”** seçeneğini açın. İsterseniz **Yanıtları Türkçe seslendir** seçeneğini de açın. Bunun için Windows'ta System.Speech tarafından görülebilen bir Türkçe masaüstü sesi (tr-TR) gerekir.
 
-- “Börü” deyip dinlemeye geçmesini bekleyin. Ardından “CapCut’ı aç ve …” dediğinizde tanınan uygulama, cümlenin devamı gelirken açılabilir. Chrome, WhatsApp, Spotify, Discord, Not Defteri, Hesap Makinesi ve Dosya Gezgini de desteklenir.
+- “BörüAI” deyip dinlemeye geçmesini bekleyin. Ardından “CapCut’ı aç ve …” dediğinizde tanınan uygulama, cümlenin devamı gelirken açılabilir. Chrome, WhatsApp, Spotify, Discord, Not Defteri, Hesap Makinesi ve Dosya Gezgini de desteklenir.
 - “Börü, hesap makinesini aç” da geçerlidir. Beklemede tek cümleyle verilen komut, sesin sonu doğrulandıktan sonra işlenir. Etkin dinlemede Whisper ilk kısmi çözümlemeyi yaklaşık bir saniyelik ses biriktiğinde başlatır.
 - Çalışan görevi “Dur” veya “İptal et” ile kesin. Sesli yanıt okunuyorsa “Sus” veya “Dur” okumayı keser. Yankı koruması nedeniyle yeni komutu ayrı bir cümlede söyleyin. “Dinlemeyi bırak” sürekli dinlemeyi kapatır.
 

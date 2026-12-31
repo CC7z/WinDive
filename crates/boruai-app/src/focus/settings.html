@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BörüAI · Ayarlar</title><link rel="icon" href="/wolf">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--sky:#86dbff;--quiet:#a7b4c2}
+body{margin:0;background:#10151c;color:#f1f6fb;font:15px/1.55 "Segoe UI",sans-serif;min-height:100vh}
+main{width:min(100% - 36px,970px);margin:auto;padding:44px 0}
+header,nav,.row,footer{display:flex;align-items:center;gap:12px}
+header img{width:54px}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.8px}h2{font-size:19px;letter-spacing:-.4px}p,small{color:var(--quiet);font-size:13px}
+header small{margin-left:auto;color:#9de7cc}
+nav{margin:30px 0 22px;}
+button,input,select,textarea{color:inherit;font:inherit;border-radius:9px;border:0;background:#202932;padding:10px 13px;min-width:0}
+button{cursor:pointer;background:#202a36;font-weight:600;font-size:14px}button:hover{color:var(--sky)}button:disabled{opacity:.45;cursor:wait}
+nav button{padding:10px 14px 13px;border-radius:0;background:none;border:0;position:relative;color:var(--quiet)}
+nav button[aria-pressed=true]{color:var(--sky)}
+:focus-visible{outline:0;background:#30465c;color:white}
+section{display:grid;grid-template-columns:285px 1fr;gap:clamp(24px,7vw,84px);align-items:start}
+nav button[aria-pressed=true]::after{content:"";position:absolute;bottom:0;left:14px;right:14px;height:3px;background:var(--sky);border-radius:3px}
+nav{margin-bottom:42px}
+article>p{padding:20px 0 0}
+article .row button,.list button,#choices button{background:transparent;padding:5px 0;color:var(--quiet)}
+article .row button,.list button.selected,.list button:hover,#choices button:hover{color:var(--sky)}
+.list{display:grid;gap:15px;margin-top:22px}
+.list button{text-align:left;overflow-wrap:anywhere;font-size:16px}
+.list small{display:block;margin-top:3px;font-weight:400}
+.list button:focus-visible,#choices button:focus-visible,article .row button:focus-visible{text-decoration:underline}
+label,.label{display:block;color:#dfe7f1;font-size:14px;font-weight:600;margin:18px 0 6px}
+input,select,textarea{width:100%;font-size:14px}textarea{resize:vertical}input[readonly]{color:var(--quiet)}
+.row>*{flex:1}.row>button{flex:none}.row>div{min-width:0}
+.primary{background:var(--sky);color:#081921;}.primary:hover{background:#b7eaff}
+.danger{color:#ffa6ad;background:none;margin-right:auto}
+.check{display:flex;align-items:center;gap:8px;font-weight:400;margin:12px 0 0}
+input[type=checkbox]{accent-color:var(--sky);width:16px;height:16px;flex:none}
+#choices{display:grid;justify-items:start;margin:12px 0}
+#choices button{font-size:14px;text-align:left;overflow-wrap:anywhere}
+#choices [aria-pressed=true]{color:var(--sky)}
+#hint{margin-top:8px}
+footer{;padding-top:19px;margin-top:20px;justify-content:flex-end}
+#message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:10px;box-shadow:0 5px 20px #0009;background:#b5f5dc;color:#0d2823;font-weight:600;padding:11px 20px}
+#message:empty{display:none}#message.error{background:#ffc6bf}
+@media(max-width:720px){section{grid-template-columns:1fr}main{padding:18px 0}.row{flex-wrap:wrap}.row>div{min-width:145px}header small{max-width:105px}article{max-height:260px;overflow:auto}}
+</style>
+<main>
+<header><img src="/wolf" alt=""><div><h1>BörüAI</h1><p>Yerel ayarlar</p></div><small id="status">Bağlanıyor…</small></header>
+<nav><button id="apiTab" aria-pressed="true">API ve modeller</button><button id="memTab" aria-pressed="false">Hafıza</button></nav>
+<section id="api">
+<article><div class="row"><h2>API anahtarları</h2><button id="add">+ Yeni</button></div><div class="list" id="profiles"></div><p id="info"></p></article>
+<form id="profile" autocomplete="off">
+<h2 id="heading">API ekle</h2>
+<p>BörüAI her bulut isteğinde etkin anahtarlar arasından uygun modeli seçer.</p>
+<div class="row"><div><label for="provider">Sağlayıcı</label><select id="provider"><option value="GEMINI">Gemini</option><option value="OPENROUTER">OpenRouter</option></select></div></div>
+<label for="key">API anahtarı</label><input type="password" id="key" autocomplete="new-password" maxlength="1024" placeholder="Yalnızca bu oturum için">
+<label class="check" id="billing"><input type="checkbox" id="unbilled">Bu Google projesinde faturalandırma kapalı.</label>
+<div class="label">Modeller</div><p>İlk seçim kısa komutlar, ikincisi karmaşık işler için öncelikli. Diğerleri yedek.</p>
+<div id="choices"></div>
+<div class="row"><input id="custom" aria-label="Model kimliği" maxlength="128" placeholder="Başka bir model kimliği"><button type="button" id="insert">+ Ekle</button></div>
+<p id="hint"></p>
+<footer><button type="button" class="danger" hidden id="remove">Anahtarı sil</button><button class="primary">Kaydet</button></footer>
+</form>
+</section>
+<section id="memory" hidden>
+<article><div class="row"><h2>Kayıtlar</h2><button id="newFact">+ Yeni</button></div><div id="facts" class="list"></div></article>
+<form id="fact"><h2 id="title">Hafızaya ekle</h2><p>“Hatırlat adım” diyerek kaydını sorabilirsin.</p>
+<label for="topic">Başlık</label><input id="topic" maxlength="48" required placeholder="adım">
+<label for="value">BörüAI neyi hatırlasın?</label><textarea id="value" rows="5" required placeholder="Deniz"></textarea>
+<p>Kayıtlar bilgisayarında şifresiz tutulur. Parola veya API anahtarı ekleme. Hafıza otomatik olarak buluta gönderilmez.</p>
+<footer><button type="button" class="danger" hidden id="forget">Kaydı sil</button><button class="primary">Kaydet</button></footer>
+</form>
+</section>
+<div role="status" id="message"></div>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const token=location.hash.slice(1)
+history.replaceState(null,'','/')
+let current=''
+let data={active:[],profiles:{},facts:{}}, selected=[], timer, busy=false
+function notice(text,error=false){
+ clearTimeout(timer); $('message').className=error?'error':'';$('message').textContent=text
+ if(!error)timer=setTimeout(()=>$('message').textContent='',3000)
+}
+async function send(edit,done){
+ if(busy)return
+ busy=true
+ try{
+  const r=await fetch('/api',{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json','X-Boru':token},body:JSON.stringify(edit)})
+  if(!r.ok)throw Error()
+  const result=await r.json()
+  if(result.error){notice(result.error,true);return}
+  data=result;render();if(done)done()
+ }catch{notice('Bağlantı kesildi. BörüAI panelinden ayarları yeniden aç.',true)}
+ finally{busy=false}
+}
+function tab(api){
+ $('api').hidden=!api;$('memory').hidden=api
+ $('apiTab').setAttribute('aria-pressed',api);$('memTab').setAttribute('aria-pressed',!api)
+}
+$('apiTab').onclick=()=>tab(true);$('memTab').onclick=()=>tab(false)
+function list(id,entries,active,open,empty){
+ const box=$(id);box.replaceChildren()
+ if(!entries.length){const p=document.createElement('p');p.textContent=empty;box.append(p)}
+ for(const [name,detail] of entries){
+  const b=document.createElement('button');b.textContent=id==='profiles'?apiLabel(name):name;b.classList.toggle('selected',name===active)
+  const s=document.createElement('small');s.textContent=detail;b.append(s);b.onclick=()=>open(name);box.append(b)
+ }
+}
+function apiLabel(n){
+ const provider=data.profiles[n].provider
+ const ids=Object.keys(data.profiles).filter(k=>data.profiles[k].provider===provider && !/^api-\d+$/.test(k))
+ return (provider==='GEMINI'?'Gemini':'OpenRouter')+' '+(/^api-\d+$/.test(n)?n.slice(4):'· '+n)
+}
+function render(){
+ $('status').textContent=data.count?data.count+' etkin model seçimi':'Yalnızca yerel'
+ $('info').textContent=data.initial?data.initial+' seçim başlangıç ayarlarından geliyor.':'BörüAI kapanınca anahtarlar silinir. Model seçimlerin saklanır.'
+ list('profiles',Object.entries(data.profiles).map(([n,p])=>[n,p.models.length+' model · '+(data.active.includes(n)?'Etkin':'Anahtar gerekli')]),current,profile,'Henüz anahtar eklemedin.')
+ list('facts',Object.entries(data.facts).map(([n,v])=>[n,v.slice(0,54)]),$('topic').value,fact,'Henüz kayıt yok.')
+}
+function choices(){
+ const google=$('provider').value==='GEMINI'
+ $('billing').hidden=!google;$('unbilled').required=google
+ $('hint').textContent=google?'Öneriler örnektir. AI Studio’da ücretsiz erişebildiğin modelleri seç.':'openrouter/free veya sağlayıcı/model:free biçiminde kimlik ekle.'
+ const samples=google?['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite']:['openrouter/free']
+ $('choices').replaceChildren()
+ for(const model of new Set([...selected,...samples])){
+  const b=document.createElement('button'),i=selected.indexOf(model)
+  b.type='button';b.setAttribute('aria-pressed',i>=0);b.textContent=(i<0?'+ ':i+1+' · ')+model
+  b.onclick=()=>{if(i<0)selected.push(model);else selected.splice(i,1);choices()}
+  $('choices').append(b)
+ }
+}
+function profile(n=''){
+ const p=n?data.profiles[n]:null, active=data.active.includes(n)
+ $('profile').reset();$('heading').textContent=n?apiLabel(n):'API ekle'
+ current=n;$('provider').disabled=!!n
+ $('provider').value=p?p.provider:'GEMINI';$('remove').hidden=!n
+ $('key').required=!active;$('key').placeholder=active?'Değiştirmeyeceksen boş bırak':'Yalnızca bu oturum için'
+ $('unbilled').checked=active && p.provider==='GEMINI'
+ selected=p?[...p.models]:[];choices();render()
+}
+$('provider').onchange=()=>{selected=[];$('key').value='';$('custom').value='';$('unbilled').checked=false;choices()}
+$('add').onclick=()=>profile()
+$('insert').onclick=()=>{
+ const m=$('custom').value.trim()
+ if(!m||selected.includes(m))return notice('Yeni bir model kimliği gir.',true)
+ selected.push(m);$('custom').value='';choices()
+}
+$('custom').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('insert').click()}}
+$('profile').onsubmit=e=>{
+ e.preventDefault()
+ let serial=1
+ while(Object.hasOwn(data.profiles,'api-'+serial))serial++
+ const name=current||'api-'+serial
+ if($('custom').value.trim())return notice('Önce modelin yanındaki Ekle düğmesine bas.',true)
+ if(!selected.length)return notice('En az bir model seç.',true)
+ send({action:'profile',name,provider:$('provider').value,key:$('key').value,models:selected,unbilled:$('unbilled').checked},()=>{profile(name);notice('API etkinleştirildi.')})
+}
+$('remove').onclick=()=>{if(confirm('Anahtar ve model seçimleri silinsin mi?'))send({action:'remove',name:current},()=>{profile();notice('Anahtar silindi.')})}
+function fact(n=''){
+ $('topic').value=n;$('topic').readOnly=!!n;$('value').value=n?data.facts[n]:''
+ $('title').textContent=n?'Kaydı düzenle':'Hafızaya ekle';$('forget').hidden=!n;render()
+}
+$('newFact').onclick=()=>fact()
+$('fact').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('topic').value.trim().replaceAll('İ','i').toLowerCase()
+ if(!$('topic').readOnly&&Object.hasOwn(data.facts,name))return notice('Bu başlık zaten var. Listeden kaydı seç.',true)
+ send({action:'fact',name,value:$('value').value},()=>{fact(name);notice('Hafıza güncellendi.')})
+}
+$('forget').onclick=()=>{if(confirm('Bu kayıt silinsin mi?'))send({action:'fact',name:$('topic').value,value:null},()=>{fact();notice('Kayıt silindi.')})}
+choices();send({action:'read'})
+</script>
+</html>

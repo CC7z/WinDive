@@ -1,7 +1,7 @@
-# Börü | Faz 1
+# BörüAI | Faz 1
 
-Börü, BUA Dive 5.0.0 tabanlı Windows asistanıdır. Rust paketleri, `buadive.exe` adı,
-`BUADIVE_*` ortam değişkenleri ve `BUADive-Computer` veri klasörü uyumluluk için
+Börü, BörüAI 5.0.0 tabanlı Windows asistanıdır. Rust paketleri, `BörüAI.exe` adı,
+`BORUAI_*` ortam değişkenleri ve `BörüAI` veri klasörü uyumluluk için
 korundu. Eski uygulamayla ayarlar ve kayıtlar ortak olabilir. Geçişte eski uygulamayı
 tepsiden kapatın ve açıksa onun otomatik başlatma seçeneğini kapatın.
 
@@ -12,9 +12,9 @@ Depo kökünde MSVC araçlarıyla aşağıdaki komutları çalıştırın.
 Rustup sürümü `rust-toolchain.toml` dosyasından seçer.
 
 ```powershell
-cargo build --locked -p buadive-app
-./scripts/verify-windows.ps1 -Exe ./target/debug/buadive.exe
-./target/debug/buadive.exe gui
+cargo build --locked -p boruai-app
+./scripts/verify-windows.ps1 -Exe ./target/debug/BörüAI.exe
+./target/debug/BörüAI.exe gui
 ```
 
 DirectX 12 aygıtı olmayan ortamlarda pencere açılamazsa aynı PowerShell oturumunda
@@ -26,7 +26,7 @@ GPU ve Acrylic açık kalır.
 Ses paketi ve sağlayıcı hesabı yerel ölçüm için gerekmez.
 Kurulum paketi için `./scripts/package.ps1` çalıştırın.
 `target/release/Boru-Setup.exe` uygulamayı
-`%LOCALAPPDATA%\Programs\Börü\buadive.exe` konumuna kurar ve Başlat menüsüne ekler.
+`%LOCALAPPDATA%\Programs\BörüAI\BörüAI.exe` konumuna kurar ve Başlat menüsüne ekler.
 Güncelleyici `CC7z/WinDive` deposunun kararlı sürümlerini kullanır.
 
 ## Performans

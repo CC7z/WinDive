@@ -1,10 +1,10 @@
-# Börü | Faz 6 · Görsel kontrol
+# BörüAI | Faz 6 · Görsel kontrol
 
 iPhone 8 Plus için Safari’de çalışan bir kamera sayfası, PC için yerel tarayıcıda açılan bir kontrol paneli ve dört yönlü hareket denetimi eklendi. S25 ve A7 kumandaları aynı anda bağlı kalabilir. iPhone için ek uygulama gerekmez.
 
 ## Kurulum
 
-1. Windows x64 ZIP dosyasını tamamen çıkarın. Mevcut Börü oturumunu sistem tepsisinden kapatın. `vision` klasörünü `buadive.exe` yanında tutun.
+1. Windows x64 ZIP dosyasını tamamen çıkarın. Mevcut BörüAI oturumunu sistem tepsisinden kapatın. `vision` klasörünü `BörüAI.exe` yanında tutun.
 2. PC ve telefon arasında özel HTTPS bağlantısı kurun. [Faz 5](faz-5.md) bağlantısı hazırsa aynı adresi kullanın. Yeni kurulumda Tailscale’i PC ve telefonda aynı özel ağa bağlayın, erişimi kendi cihazlarınızla sınırlandırın ve PC’de PowerShell’den `tailscale serve --bg http://127.0.0.1:8789` çalıştırın. Genel internete port açmayın. Eski iOS sürümünüz için uyumlu bir Tailscale istemcisi veya başka bir güvenilir özel HTTPS bağlantısı gerekir.
 3. `Gorsel-Kontrol.cmd` açın. Kendi Tailscale HTTPS adresinizi girin. Hatırlama ve bilgisayarı kapatma izinleri isteğe bağlıdır. Görsel kontrol için ikisi de kapalı kalabilir. PC kamerasıyla yerel deneme yapacaksanız adresi boş bırakın.
 4. Windows’ta panel varsayılan tarayıcıda açılır. Açılmazsa terminaldeki **yalnız PC** bağlantısını aynı PC’de açın. Bu bağlantının sonundaki anahtarı paylaşmayın. Terminali açık tutun.
@@ -34,16 +34,16 @@ PC panelinde **Pencere** veya **Dosya** seçin. Pencere için açılır listeden
 ## Kaynaktan çalıştırma
 
 ```powershell
-cargo build --locked -p buadive-app
+cargo build --locked -p boruai-app
 python scripts/prepare-vision.py target/debug
-.\target\debug\buadive.exe gui --phone --vision --phone-inbox "$env:USERPROFILE\Boru-Gelen"
+.\target\debug\BörüAI.exe gui --phone --vision --phone-inbox "$env:USERPROFILE\Boru-Gelen"
 ```
 
 Yerel denemede PC’de `http://127.0.0.1:8789/kamera` kullanılabilir. Özel HTTPS sunucusu için komuta `--phone-origin https://pc.ornek.ts.net` ekleyip adresi kendi alan adınızla değiştirin. HTTPS adresinde ek yol veya sonda eğik çizgi bulunmamalıdır. Sunucu 127.0.0.1 üzerinde kalır. Hazır paketteki [MediaPipe Hands 0.4.1675469240](https://www.npmjs.com/package/@mediapipe/hands) Apache 2.0 lisanslıdır. Hazırlama betiği paketin SHA-256 özetini denetler. Android APK Faz 5 ile aynıdır.
 
 ## Simülasyon
 
-- `cargo test --locked -p buadive-app phone::` eşleşme, bozuk veriler, kararsız hareketler, yönler, zamanlama ve dosya sınırlarını sınar.
-- İzole Linux masaüstünde Chromium, Playwright ve yazılımsal WebGL desteğiyle, boş bir klasör kullanarak `target/debug/buadive gui --phone --vision --phone-inbox /tmp/boru-test-inbox 2>vision.log` başlatın. Ayrı terminalde `python scripts/test-vision.py vision.log /tmp/boru-test-inbox --camera` çalıştırın. Test sanal bir video akışı üretir. Gerçek kamera gerektirmez. Log dosyasını paylaşmayın.
+- `cargo test --locked -p boruai-app phone::` eşleşme, bozuk veriler, kararsız hareketler, yönler, zamanlama ve dosya sınırlarını sınar.
+- İzole Linux masaüstünde Chromium, Playwright ve yazılımsal WebGL desteğiyle, boş bir klasör kullanarak `target/debug/BörüAI gui --phone --vision --phone-inbox /tmp/boru-test-inbox 2>vision.log` başlatın. Ayrı terminalde `python scripts/test-vision.py vision.log /tmp/boru-test-inbox --camera` çalıştırın. Test sanal bir video akışı üretir. Gerçek kamera gerektirmez. Log dosyasını paylaşmayın.
 - Video testinde çizilmiş açık elden MediaPipe ile noktalar çıkarılır. Hareket testi ayrı olarak sentetik koordinat dizileri gönderir. Windows testine özel `--window` seçeneği yalnızca izole masaüstünde `F6-fixture.txt` adlı deneme dosyasının açık olduğu Not Defteri için kullanılır.
 - Bu sürümde fiziksel iPhone 8 Plus, Safari performansı, gerçek el hareketleri, gerçek Windows donanımı veya dış ağ üzerinden erişim doğrulanmadı.

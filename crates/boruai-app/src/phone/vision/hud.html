@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BörüAI · Görsel kontrol</title>
+<link rel="stylesheet" href="/visual/style.css">
+<script defer src="/visual/hud.js"></script>
+</head>
+<body>
+<main class="desk">
+<header>
+<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 5 15 12 25 12 36 5 33 24 20 36 7 24Z M7 15 17 23 20 32 23 23 33 15 M15 28H25"/></svg>
+<strong>BörüAI</strong><i></i><h1>Görsel kontrol</h1>
+<div class="status" id="health">Bağlanıyor</div>
+</header>
+<div class="layout">
+<aside>
+<div class="card">
+<div class="eyebrow">01 &nbsp; / &nbsp; KAMERA</div>
+<h2 id="connection">Kamera bağlantısı</h2>
+<p id="help">iPhone’da Safari ile bu adresi aç ve aşağıdaki kodu gir.</p>
+<div class="address" id="url"></div>
+<div id="pin"></div>
+<button id="revoke">Kamerayı sıfırla</button>
+</div>
+<div class="card history">
+<div class="eyebrow">SON HAREKETLER</div>
+<ol id="events"></ol>
+</div>
+</aside>
+<section class="scope">
+<div class="between"><span class="eyebrow">EL TAKİBİ</span><span class="tag" id="active">DENEME</span></div>
+<canvas width="850" height="850" id="radar" aria-label="El ve parmak noktalarının anlık konumu"></canvas>
+<h2 id="pose">El bekleniyor</h2>
+<p id="readout">Eşleştirip kamerayı aç.</p>
+</section>
+<aside class="card actions">
+<div class="eyebrow">02 &nbsp; / &nbsp; HEDEF</div>
+<h2>Hareketle yönet</h2>
+<nav><button id="window" aria-pressed="true">Pencere</button><button id="files" aria-pressed="false">Dosya</button></nav>
+<div id="choose"><select id="windows" aria-label="Pencere seç"></select><button id="refresh" aria-label="Pencereleri yenile">↻</button></div>
+<p id="inbox" hidden>Telefondan gelen son 100 dosya. Kopyalar Koleksiyon klasörüne gider.</p>
+<div id="target"></div>
+<button id="arm" class="primary">90 saniye etkinleştir</button>
+<button id="stop" class="danger" hidden>Kontrolü durdur</button>
+<p role="alert" id="error"></p>
+<div class="guide">
+<div class="eyebrow">03 &nbsp; / &nbsp; HAREKETLER</div>
+<p>Başparmağınla işaret parmağını birleştir, elini kaydır ve bırak.</p>
+<ul id="directions"></ul>
+</div>
+</aside>
+</div>
+<footer><span>Kamera görüntüsü telefonda kalır.</span><span>Kontrolü durdur &nbsp; <kbd>Esc</kbd></span></footer>
+</main>
+</body></html>

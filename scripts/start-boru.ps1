@@ -1,7 +1,7 @@
-# Windows PowerShell 5.1+ or PowerShell 7. Keeps credentials out of arguments and files.
+﻿# Windows PowerShell 5.1+ or PowerShell 7. Keeps credentials out of arguments and files.
 [CmdletBinding()]
 param(
-    [string]$Exe = (Join-Path $PSScriptRoot 'buadive.exe'),
+    [string]$Exe = (Join-Path $PSScriptRoot 'BörüAI.exe'),
     [ValidateSet('OPENROUTER','GEMINI','NVIDIA','XAI')]
     [string[]]$Provider = @('OPENROUTER'),
     [ValidateRange(1,100000)][int]$Limit = 100,

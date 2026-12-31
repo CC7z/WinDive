@@ -1,4 +1,4 @@
-"""Börü visual control integration test. Use a disposable desktop and empty inbox."""
+"""BörüAI visual control integration test. Use a disposable desktop and empty inbox."""
 
 import argparse
 import pathlib

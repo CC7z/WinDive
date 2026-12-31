@@ -93,7 +93,7 @@ with sync_playwright() as p:
     windows = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
     print(
         "windows",
-        [s for s in windows.splitlines() if "Börü" in s or "mousepad" in s.lower()][:4],
+        [s for s in windows.splitlines() if "BörüAI" in s or "mousepad" in s.lower()][:4],
     )
     assert "mousepad" in windows.lower()
     deck.click("#disconnect")
@@ -116,14 +116,14 @@ with sync_playwright() as p:
     )
     page.set_input_files(
         "#file",
-        {"name": "örnek.txt", "mimeType": "text/plain", "buffer": "Börü".encode()},
+        {"name": "örnek.txt", "mimeType": "text/plain", "buffer": "BörüAI".encode()},
     )
     with page.expect_response("**/photo") as r:
         page.click("#upload")
     page.get_by_text(re.compile("Kaydedildi .*txt")).wait_for()
     assert (
         pathlib.Path("artifacts/f5/photos") / page.inner_text("#msg").split(" · ")[-1]
-    ).read_text() == "Börü"
+    ).read_text() == "BörüAI"
     page.reload()
     page.wait_for_selector("#panel")
     if "--test-voice" in sys.argv:

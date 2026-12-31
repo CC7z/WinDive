@@ -1,10 +1,10 @@
-# Build the single executable used by setup and the GitHub updater.
+﻿# Build the single executable used by setup and the GitHub updater.
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
-    cargo rustc --locked --release -p buadive-app --bin buadive -j 2 -- -C target-feature=+crt-static
+    cargo rustc --locked --release -p boruai-app --bin BörüAI -j 2 -- -C target-feature=+crt-static
     if ($LASTEXITCODE -ne 0) { throw 'Release build failed' }
-    $app = Join-Path $PWD 'target\release\buadive.exe'
+    $app = Join-Path $PWD 'target\release\BörüAI.exe'
     $setup = Join-Path $PWD 'target\release\Boru-Setup.exe'
     Copy-Item -LiteralPath $app -Destination $setup -Force
     & $setup --version

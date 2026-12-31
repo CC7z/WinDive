@@ -273,15 +273,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "buadive-agent"
+name = "boruai-agent"
 version = "5.0.0"
 dependencies = [
  "anyhow",
- "buadive-core",
- "buadive-cursor",
- "buadive-providers",
- "buadive-uia",
- "buadive-voice",
+ "boruai-core",
+ "boruai-cursor",
+ "boruai-providers",
+ "boruai-uia",
+ "boruai-voice",
  "chrono",
  "cozy-chess",
  "futures-util",
@@ -301,19 +301,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "buadive-app"
+name = "boruai-app"
 version = "5.0.0"
 dependencies = [
  "anyhow",
  "arboard",
  "axum",
  "base64 0.22.1",
- "buadive-agent",
- "buadive-core",
- "buadive-cursor",
- "buadive-providers",
- "buadive-uia",
- "buadive-voice",
+ "boruai-agent",
+ "boruai-core",
+ "boruai-cursor",
+ "boruai-providers",
+ "boruai-uia",
+ "boruai-voice",
  "chrono",
  "clap",
  "fontdue",
@@ -343,7 +343,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "buadive-core"
+name = "boruai-core"
 version = "5.0.0"
 dependencies = [
  "anyhow",
@@ -358,15 +358,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "buadive-cursor"
+name = "boruai-cursor"
 version = "5.0.0"
 dependencies = [
  "anyhow",
  "arboard",
  "base64 0.22.1",
  "block2",
- "buadive-core",
- "buadive-uia",
+ "boruai-core",
+ "boruai-uia",
  "dispatch2",
  "fontdue",
  "image",
@@ -392,12 +392,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "buadive-providers"
+name = "boruai-providers"
 version = "5.0.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
- "buadive-core",
+ "boruai-core",
  "parking_lot",
  "reqwest",
  "serde",
@@ -409,11 +409,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "buadive-uia"
+name = "boruai-uia"
 version = "5.0.0"
 dependencies = [
  "anyhow",
- "buadive-core",
+ "boruai-core",
  "chrono",
  "objc2",
  "objc2-app-kit",
@@ -432,12 +432,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "buadive-voice"
+name = "boruai-voice"
 version = "5.0.0"
 dependencies = [
  "anyhow",
  "block2",
- "buadive-core",
+ "boruai-core",
  "coreaudio-rs",
  "cpal",
  "libloading 0.8.9",

@@ -1,9 +1,9 @@
-# Adds the Mac app to the release that "Publish Börü" just made. It runs afterwards, so a failed
+# Adds the Mac app to the release that "Publish BörüAI" just made. It runs afterwards, so a failed
 # Mac build never blocks a Windows release. Run it by hand to retry for the latest release.
-name: Publish Börü for macOS
+name: Publish BörüAI for macOS
 on:
   workflow_run:
-    workflows: [Publish Börü for Windows]
+    workflows: [Publish BörüAI for Windows]
     types: [completed]
   workflow_dispatch:
 
@@ -36,7 +36,7 @@ jobs:
           TAG: ${{ steps.release.outputs.tag }}
         run: |
           ./scripts/package-mac.sh
-          [ "v$(./target/release/buadive --version | cut -d' ' -f2)" = "$TAG" ]
+          [ "v$(./target/release/BörüAI --version | cut -d' ' -f2)" = "$TAG" ]
       - uses: actions/upload-artifact@v4
         with:
           name: mac-app

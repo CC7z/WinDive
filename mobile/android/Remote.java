@@ -120,7 +120,7 @@ public final class Remote extends Activity {
         scroll.addView(body);
         label("B Ö R Ü    /    MOBİL", 13, mint, 4);
         label("Bilgisayarına bağlan", 27, 0xffffffff, 10);
-        label("Özel ağdaki Börü adresi güvenli tarayıcında açılır.", 15, muted, 6);
+        label("Özel ağdaki BörüAI adresi güvenli tarayıcında açılır.", 15, muted, 6);
         pc = input("pc", "https://pc.ad.ts.net");
         button("S25  ·  Kumandayı aç", true, v -> open(false));
         button("A7  ·  Kısayol panelini aç", false, v -> open(true));

@@ -48,14 +48,14 @@ def build(out, cache, cc):
         root = Path(folder) / "sherpa_onnx"
         for name in ("onnxruntime.dll", "sherpa-onnx-c-api.dll"):
             shutil.copy(root / "lib" / name, out / name)
-        source = Path(__file__).resolve().parents[1] / "crates/buadive-voice/native/panel_asr.c"
+        source = Path(__file__).resolve().parents[1] / "crates/boruai-voice/native/panel_asr.c"
         subprocess.run([cc, "-O3", "-s", "-I", root / "include", source, out / "sherpa-onnx-c-api.dll",
                         "-o", out / "boru-ses.exe"], check=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("exe", type=Path, help="Path to buadive.exe")
+    parser.add_argument("exe", type=Path, help="Path to BörüAI.exe")
     parser.add_argument("--cache", type=Path, default=Path("artifacts/voice-cache"))
     parser.add_argument("--cc", default="x86_64-w64-mingw32-gcc")
     args = parser.parse_args()

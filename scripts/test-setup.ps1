@@ -1,4 +1,4 @@
-# Run in a dedicated PowerShell process. Only stop the installer and child from this test.
+﻿# Run in a dedicated PowerShell process. Only stop the installer and child from this test.
 param([Parameter(Mandatory)][string]$Setup)
 $ErrorActionPreference = 'Stop'
 $source = (Resolve-Path -LiteralPath $Setup).Path
@@ -15,8 +15,8 @@ try {
     # Do not start subscription CLIs or their background tool servers in this fixture.
     $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
     $env:USERPROFILE = $root
-    $target = Join-Path $env:LOCALAPPDATA 'Programs\Börü\buadive.exe'
-    $shortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Börü.lnk'
+    $target = Join-Path $env:LOCALAPPDATA 'Programs\BörüAI\BörüAI.exe'
+    $shortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\BörüAI.lnk'
     $expected = (Get-FileHash -LiteralPath $source).Hash
 
     foreach ($scenario in 'Install', 'Replace') {

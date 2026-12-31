@@ -9,7 +9,7 @@ $tests = [ordered]@{
         contents=@(@{role='user'; parts=@(@{text=$prompt})})
     }
 }
-Write-Host "Börü | $model | Anahtar başına iki kısa istek. Süre toplam yanıttır."
+Write-Host "BörüAI | $model | Anahtar başına iki kısa istek. Süre toplam yanıttır."
 if ((Read-Host 'Projelerde faturalandırma kapalıysa EVET yaz') -ne 'EVET') { return }
 foreach ($i in 1..2) {
     $secret = Read-Host "Anahtar $i (geçmek için Enter)" -AsSecureString

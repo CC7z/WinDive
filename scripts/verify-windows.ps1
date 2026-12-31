@@ -1,10 +1,10 @@
-# Run in PowerShell 7 from a Windows checkout. No provider or desktop input required.
-param([string]$Exe = "$PSScriptRoot\..\target\release\buadive.exe")
+﻿# Run in PowerShell 7 from a Windows checkout. No provider or desktop input required.
+param([string]$Exe = "$PSScriptRoot\..\target\release\BörüAI.exe")
 $ErrorActionPreference = 'Stop'
 $app = Get-Item -LiteralPath $Exe
-if ($app.VersionInfo.ProductName -ne 'Börü') { throw 'Unexpected Windows product name' }
+if ($app.VersionInfo.ProductName -ne 'BörüAI') { throw 'Unexpected Windows product name' }
 $version = & $app.FullName --version
-if ($LASTEXITCODE -ne 0 -or $version -notmatch '^Börü \d+\.\d+\.\d+') {
+if ($LASTEXITCODE -ne 0 -or $version -notmatch '^BörüAI \d+\.\d+\.\d+') {
     throw "Unexpected CLI version output: $version"
 }
 $report = & $app.FullName arena --trials 50

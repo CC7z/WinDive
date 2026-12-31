@@ -7,11 +7,11 @@ function Read-SessionKey([string]$Prompt) {
         $secret.Dispose()
     }
 }
-$exe = Join-Path $PSScriptRoot 'buadive.exe'
+$exe = Join-Path $PSScriptRoot 'BörüAI.exe'
 if (-not (Test-Path -LiteralPath $exe)) {
-    $exe = Join-Path $PSScriptRoot '..\target\release\buadive.exe'
+    $exe = Join-Path $PSScriptRoot '..\target\release\BörüAI.exe'
 }
-Write-Host 'Börü açıksa önce tepsi menüsünden çık. Anahtarlar bu oturum içindir.'
+Write-Host 'BörüAI açıksa önce tepsi menüsünden çık. Anahtarlar bu oturum içindir.'
 Write-Host 'Yerel komutlar dışındaki sorular seçilen sağlayıcıya gider. Geçmek için Enter.'
 $session = @{}
 try {

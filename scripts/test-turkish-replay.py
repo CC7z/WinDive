@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--exe", default="target/debug/buadive")
+parser.add_argument("--exe", default="target/debug/BörüAI")
 parser.add_argument("--onnx-dir", type=Path)
 options = parser.parse_args()
 samples = Path(__file__).resolve().parents[1] / "tests" / "voice-tr"

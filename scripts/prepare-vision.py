@@ -1,4 +1,4 @@
-"""Install the pinned, offline MediaPipe Hands runtime next to buadive."""
+"""Install the pinned, offline MediaPipe Hands runtime next to boruai."""
 
 import argparse
 import hashlib

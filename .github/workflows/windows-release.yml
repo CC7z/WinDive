@@ -1,4 +1,4 @@
-name: Publish Börü for Windows
+name: Publish BörüAI for Windows
 on:
   workflow_dispatch:
 
@@ -50,4 +50,4 @@ jobs:
           $tag = Get-Content -LiteralPath tag.txt -Raw
           $tag = $tag.Trim()
           if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw 'Invalid tag' }
-          gh release create $tag ./Boru-Setup.exe --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Börü $tag" --generate-notes
+          gh release create $tag ./Boru-Setup.exe --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "BörüAI $tag" --generate-notes

@@ -1,6 +1,6 @@
-# Börü hızlı paneli
+# BörüAI hızlı paneli
 
-Windows x64 paketini bir klasöre çıkart ve `buadive.exe` dosyasını aç. Panel ekranın üstünde durur. `ses` ve `speaker` klasörlerini uygulamanın yanında bırak. Pakette Türkçe konuşmayı tanıyan Whisper Small, konuşma algılama için Silero ve yanıtları okuyan Fahrettin sesi var. Bunlar ilk açılışta yerelde yüklenir.
+Windows x64 paketini bir klasöre çıkart ve `BörüAI.exe` dosyasını aç. Panel ekranın üstünde durur. `ses` ve `speaker` klasörlerini uygulamanın yanında bırak. Pakette Türkçe konuşmayı tanıyan Whisper Small, konuşma algılama için Silero ve yanıtları okuyan Fahrettin sesi var. Bunlar ilk açılışta yerelde yüklenir.
 
 **Kurt baloncuğu** — Soldaki kurda tıklayınca üst panel tek bir baloncuğa küçülür. Tekrar tıklayınca açılır. Yarım kalan metni ve son yanıtı korur. Yazmaya devam etmek için metin alanına tıkla. Küçültmek mikrofonu kapatmaz ve işi durdurmaz. Yeni yanıt geldiğinde veya Börü komut dinlemeye başladığında panel açılır.
 
@@ -8,13 +8,13 @@ Windows x64 paketini bir klasöre çıkart ve `buadive.exe` dosyasını aç. Pan
 2. Mikrofon iznini ver. `ses durumu` ile kontrol et. Mikrofon simgesi bekleme dinlemesini de açıp kapatır. Mikrofon açıkken ses bilgisayarda işlenir.
 3. `uyandırmayı öğret` yaz ve aralarda birer saniye bekleyerek üç defa “Börü” de. Modelin kendi telaffuzunu öğrenmesi özellikle kısa sözcüklerde işe yarar.
 4. “Börü” de. Panelde “Dinliyorum” yazınca yedi saniye içinde komuta başla. Tek nefeste “Börü, hesapla yedi artı beş” de denenebilir. Kısa adın otomatik yazımı her seste güvenilir olmayabilir.
-5. Konuşmayı veya işi kesmek için “dur”, “iptal et” ya da kare düğmeyi kullan. Yeni komut devam eden işin yerini alır. Daha önce tamamlanmış yazma veya açma işlemleri geri alınmaz. Tamamen kapatmak için sistem tepsisinde Börü simgesine sağ tıkla ve **Çıkış** seç.
+5. Konuşmayı veya işi kesmek için “dur”, “iptal et” ya da kare düğmeyi kullan. Yeni komut devam eden işin yerini alır. Daha önce tamamlanmış yazma veya açma işlemleri geri alınmaz. Tamamen kapatmak için sistem tepsisinde BörüAI simgesine sağ tıkla ve **Çıkış** seç.
 
 ## Birlikte çalışma
 
-- **İşaret etme** — Fareyi erişilebilir bir Windows denetiminin üzerinde tutup “Börü, bu ne?” diye sor. Okuma o anki görevi kesmez. Börü Windows erişilebilirlik etiketini yerelde arar. Özel çizilmiş alanların etiketi olmayabilir.
+- **İşaret etme** — Fareyi erişilebilir bir Windows denetiminin üzerinde tutup “Börü, bu ne?” diye sor. Okuma o anki görevi kesmez. BörüAI Windows erişilebilirlik etiketini yerelde arar. Özel çizilmiş alanların etiketi olmayabilir.
 - **Arka plan** — `başlık https://example.org`, `sayfayı oku https://example.org`, `youtube ara yelken`, `not al yarın ara`, `notları oku` ve `tabloya ekle ürün | 3` komutlarını dene. Web görevleri Edge veya Chrome ile ayrı, geçici bir profilde çalışır. Açık oturumlarını paylaşmaz. İstenen adreslere ağ erişimi gerekir.
-- **Uygulama açma** — `Not defterini aç`, `CapCut'ı aç` gibi desteklenen adlar kullanılır. Börü Windows'tan odağı korumasını ister. Açılan uygulama kendi penceresini öne getirebilir. Panel klavye veya fare girdisi üretmez. Yazı kutusuna tıkladığında yazma odağını alır.
+- **Uygulama açma** — `Not defterini aç`, `CapCut'ı aç` gibi desteklenen adlar kullanılır. BörüAI Windows'tan odağı korumasını ister. Açılan uygulama kendi penceresini öne getirebilir. Panel klavye veya fare girdisi üretmez. Yazı kutusuna tıkladığında yazma odağını alır.
 - **Erken çalışma** — Konuşma sürerken anlaşılabilen hesapları önizler, web komutlarında boş tarayıcıyı hazırlamaya başlar. Adrese gitmek, bir uygulama açmak, dosyaya yazmak ve buluta soru göndermek için son metni bekler. Konuşmacı doğrulaması açıksa erken önizleme devre dışıdır.
 
 ## Öğrenme
@@ -54,11 +54,11 @@ API açıksa yerel komut olarak tanınmayan son metin seçilen sağlayıcıya g�
 
 ## Derleme ve kontrol
 
-Windows'ta Rust araçlarıyla `cargo build --locked --release -p buadive-app` çalıştır. Python 3.12 ve MinGW x64 ile `python scripts/build-panel-voice.py target/release/buadive.exe` taşınabilir ses bileşenlerini kurar. `scripts/install-speaker.ps1` betiğinin `-Exe` seçeneğine aynı dosya yolunu vererek konuşmacı filtresinin ONNX çalışma zamanını ekleyebilirsin. `scripts/Ucretsiz-API.cmd` ile `scripts/ucretsiz-api.ps1` dosyalarını EXE'nin yanına koy.
+Windows'ta Rust araçlarıyla `cargo build --locked --release -p boruai-app` çalıştır. Python 3.12 ve MinGW x64 ile `python scripts/build-panel-voice.py target/release/BörüAI.exe` taşınabilir ses bileşenlerini kurar. `scripts/install-speaker.ps1` betiğinin `-Exe` seçeneğine aynı dosya yolunu vererek konuşmacı filtresinin ONNX çalışma zamanını ekleyebilirsin. `scripts/Ucretsiz-API.cmd` ile `scripts/ucretsiz-api.ps1` dosyalarını EXE'nin yanına koy.
 
 ```powershell
-.\buadive.exe focus --ask "hesapla 12 x 3" --ask "API durumu"
-.\buadive.exe replay-voice --panel --standby --execute --background .\deneme\boru.wav .\deneme\math2.wav
+.\BörüAI.exe focus --ask "hesapla 12 x 3" --ask "API durumu"
+.\BörüAI.exe replay-voice --panel --standby --execute --background .\deneme\boru.wav .\deneme\math2.wav
 ```
 
-İkinci komut mikrofon açmadan paket içindeki örnekleri işler. Beklenen çıktı sırasıyla `wake` ve sonuç olarak `36`. Bu testteki uyandırma sesi varsayılan örneklerden biridir. Gerçek kullanıcı, gürültülü ortam ve farklı mikrofon performansı ayrıca ölçülmelidir. Eski tam arayüz `buadive.exe gui` komutuyla açılır ve kendi ayarlarını kullanır.
+İkinci komut mikrofon açmadan paket içindeki örnekleri işler. Beklenen çıktı sırasıyla `wake` ve sonuç olarak `36`. Bu testteki uyandırma sesi varsayılan örneklerden biridir. Gerçek kullanıcı, gürültülü ortam ve farklı mikrofon performansı ayrıca ölçülmelidir. Eski tam arayüz `BörüAI.exe gui` komutuyla açılır ve kendi ayarlarını kullanır.

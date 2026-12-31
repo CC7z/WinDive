@@ -1,5 +1,5 @@
-# Recreate the optional WeSpeaker model directory next to a locally compiled executable.
-param([string]$Exe = (Join-Path $PSScriptRoot 'buadive.exe'))
+﻿# Recreate the optional WeSpeaker model directory next to a locally compiled executable.
+param([string]$Exe = (Join-Path $PSScriptRoot 'BörüAI.exe'))
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path (Split-Path (Resolve-Path -LiteralPath $Exe)) 'speaker'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
