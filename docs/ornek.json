@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {
+      "op": "web",
+      "url": "https://example.org/",
+      "steps": [{"op": "read", "selector": "h1"}]
+    },
+    {"op": "note", "text": "Sayfa başlığı: {sonuç}"}
+  ]
+}

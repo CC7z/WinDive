@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101521">
+<title>Börü • Kumanda</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body><main>
+<header>
+<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M4 5 15 12 25 12 36 5 33 24 20 36 7 24Z M7 15 17 23 20 32 23 23 33 15 M15 28H25"/></svg>
+<h1>Börü</h1><button id="disconnect" hidden>Bağlantıyı kes</button>
+</header>
+<section id="login">
+<p class="overline">TELEFON KUMANDASI</p>
+<h2>Bilgisayarını bağla</h2>
+<p>Bilgisayarındaki Börü terminalinde görünen sekiz haneli kodu gir.</p>
+<form><input id="pin" aria-label="Eşleşme kodu" placeholder="00000000" autocomplete="off" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required><label><input type="checkbox" id="remember"> Bu özel cihazı 30 gün hatırla¹</label><button class="accent">Eşleştir</button></form>
+<small>Kod 5 dakika geçerli. ¹ Hatırlama için PC’de izin gerekir.</small>
+</section>
+<section id="panel" hidden>
+<nav><button id="padTab" aria-pressed="true">Dokunmatik</button><button id="airTab" aria-pressed="false">Hava faresi</button><button id="deckTab" aria-pressed="false">Panel</button></nav>
+<div id="pointer">
+<div id="pad"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2.4"><path d="M20 3v34M3 20h34M14 9l6-6 6 6M14 31l6 6 6-6M9 14l-6 6 6 6m22-12 6 6-6 6"/></svg><span>İmleci kaydır</span></div>
+<div class="buttons">
+<button data-op="left">Sol tık</button><button data-op="right">Sağ tık</button>
+<button data-op="up" aria-label="Yukarı kaydır">↑</button><button data-op="down" aria-label="Aşağı kaydır">↓</button></div>
+<label for="gain">Hassasiyet <input type="range" id="gain" min="0.5" max="3" step=".1" value="1.5"></label>
+</div>
+<div class="bar"><h3>Kısayollar</h3><button data-op="stop" id="stop">■ &nbsp;Görevi durdur</button></div>
+<div class="keys">
+<button data-op="notepad">Not Defteri</button><button data-op="calculator">Hesap Mak.</button><button data-op="chrome">Chrome</button>
+<button data-op="whatsapp">WhatsApp</button><button data-op="capcut">CapCut</button><button data-op="spotify">Spotify</button>
+</div>
+<div id="media" hidden><div class="keys">
+<button data-key="previous">⏮ Önceki</button><button data-key="play_pause">Oynat / Duraklat</button><button data-key="next">Sonraki ⏭</button>
+<button data-key="quieter">Ses −</button><button data-key="mute">Sessiz</button><button data-key="louder">Ses +</button>
+</div></div>
+<div id="speech" hidden>
+<button class="wide" id="record">● &nbsp; Türkçe komut söyle</button>
+<button class="wide accent" id="apply" hidden>Komutu uygula</button>
+</div>
+<div id="photos" hidden>
+<input type="file" id="file" accept="image/jpeg,image/png,text/plain,.txt" hidden>
+<button class="wide" id="send">＋ &nbsp; Fotoğraf veya metin dosyası seç</button>
+<div id="transfer" hidden><div id="swipe"><b id="filename"></b><br>↑ &nbsp; Göndermek için yukarı kaydır</div>
+<div class="keys"><button class="accent" id="upload">Gönder</button><button id="cancel">Vazgeç</button></div></div>
+</div>
+<div id="power" hidden><button class="wide" id="shutdown">Bilgisayarı kapat</button></div>
+</section>
+<div id="msg" role="status" aria-live="polite"></div>
+</main></body></html>
