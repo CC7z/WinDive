@@ -37,9 +37,9 @@ Mikrofonun solundaki sürgülere tıkla veya panele **ayarlar** yaz. Ayarlar var
 
 **Hafıza** sekmesinde başlık ve değer girip kaydet. Örneğin başlık olarak `adım`, değer olarak `Deniz` gir. Panele `hatırlat adım` yaz. Kaydı düzenlemek veya silmek için listeden seç. Sesli komutlarla eklenen kayıtlar da aynı yerde saklanır.
 
-**API ve modeller** sekmesinde her anahtar için farklı bir profil adı kullan. Gemini için yalnızca faturalandırması kapalı projeyle devam et. OpenRouter için `openrouter/free` veya `sağlayıcı/model:free` seç. Öneriler sabittir. Hesabının erişebildiği başka modelleri kimliklerini yazarak ekleyebilirsin.
+**API ve modeller** sekmesinde anahtarlarını doğrudan ekle. Etkin anahtarların tümü aynı havuzda çalışır. Gemini için yalnızca faturalandırması kapalı projeyle devam et. OpenRouter için `openrouter/free` veya `sağlayıcı/model:free` seç. Öneriler sabittir. Hesabının erişebildiği başka modelleri kimliklerini yazarak ekleyebilirsin.
 
-Birden fazla model seçebilirsin. İlk seçim kısa, ikinci seçim karmaşık komutlar için önceliklidir. Diğer seçimler yedektir. Seçimi kaldırıp tekrar seçmek sırasını değiştirir. Profilini kaydettikten sonra değişiklikler yeni komutlarda geçerli olur. `API durumu` etkin anahtar ve model eşleşmelerinin sayısını gösterir. Uygulama kapandığında anahtarlar silinir. Yeniden açınca kayıtlı profili seç, anahtarını girip kaydet. Her profilin adı ve model listesi yerelde saklanır.
+Birden fazla model seçebilirsin. İlk seçim kısa, ikinci seçim karmaşık komutlar için önceliklidir. Diğer seçimler yedektir. Seçimi kaldırıp tekrar seçmek sırasını değiştirir. Anahtarını kaydettikten sonra değişiklikler yeni komutlarda geçerli olur. `API durumu` etkin anahtar ve model eşleşmelerinin sayısını gösterir. Uygulama kapandığında anahtarlar silinir. Yeniden açınca sağlayıcıyı seç, anahtarını girip kaydet. Sağlayıcı ve model seçimleri yerelde saklanır.
 
 ## İsteğe bağlı ücretsiz API'ler
 

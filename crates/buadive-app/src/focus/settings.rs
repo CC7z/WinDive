@@ -88,7 +88,7 @@ impl Settings {
                         && !name.starts_with("AQ.")
                         && !name.starts_with("AIza")
                         && !name.starts_with("sk-"),
-                    "Kısa bir profil adı gir."
+                    "Geçersiz API kaydı."
                 );
                 let key = if key.is_empty() {
                     accounts
@@ -112,6 +112,10 @@ impl Settings {
                             && !m.starts_with("AIza")
                             && !m.starts_with("sk-")),
                     "Anahtarı yalnızca gizli alana gir."
+                );
+                anyhow::ensure!(
+                    !accounts.iter().any(|(id, a)| id != &name && a.key == key),
+                    "Bu anahtar zaten etkin. Model seçimini listeden düzenle."
                 );
                 let routes = FreePool::account(&provider, &key, &models, unbilled)?;
                 local.change_profile(
