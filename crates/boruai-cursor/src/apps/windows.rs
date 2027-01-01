@@ -42,6 +42,7 @@ pub(super) fn scan_installed(map: &mut HashMap<String, InstalledApp>) {
             scan_start_menu_dir(&PathBuf::from(root).join("Desktop"), 3, map);
         }
     }
+    index_app_paths(map);
     let mut roots = Vec::new();
     use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegGetValueW};
     use windows::core::w;
@@ -88,6 +89,87 @@ pub(super) fn scan_installed(map: &mut HashMap<String, InstalledApp>) {
             map.entry(game.name.to_ascii_lowercase()).or_insert(game);
         }
         break;
+    }
+}
+
+// Programs can register an executable without creating a Start menu shortcut.
+fn index_app_paths(map: &mut HashMap<String, InstalledApp>) {
+    use windows::Win32::System::Registry::*;
+    use windows::core::{PWSTR, w};
+    for hive in [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE] {
+        let mut key = HKEY::default();
+        let path = w!(r"Software\Microsoft\Windows\CurrentVersion\App Paths");
+        if unsafe { RegOpenKeyExW(hive, path, 0, KEY_READ, &mut key) }.is_err() {
+            continue;
+        }
+        let mut name = [0u16; 256];
+        let mut value = [0u16; 4096];
+        for index in 0.. {
+            let mut len = name.len() as u32;
+            if unsafe {
+                RegEnumKeyExW(
+                    key,
+                    index,
+                    PWSTR(name.as_mut_ptr()),
+                    &mut len,
+                    None,
+                    PWSTR::null(),
+                    None,
+                    None,
+                )
+            }
+            .is_err()
+            {
+                break;
+            }
+            let file = String::from_utf16_lossy(&name[..len as usize]);
+            let Some((stem, ext)) = file.rsplit_once('.') else {
+                continue;
+            };
+            let id = stem.to_lowercase();
+            if !ext.eq_ignore_ascii_case("exe")
+                || is_self_app_name(stem)
+                || id.contains("uninstall")
+                || map.contains_key(&id)
+            {
+                continue;
+            }
+            let mut size = std::mem::size_of_val(&value) as u32;
+            if unsafe {
+                RegGetValueW(
+                    key,
+                    PCWSTR(name.as_ptr()),
+                    PCWSTR::null(),
+                    // RegGetValue expands environment variables before the type check.
+                    RRF_RT_REG_SZ,
+                    None,
+                    Some(value.as_mut_ptr().cast()),
+                    Some(&mut size),
+                )
+            }
+            .is_err()
+            {
+                continue;
+            }
+            let text = String::from_utf16_lossy(&value[..size as usize / 2]);
+            let target = Path::new(text.trim_end_matches('\0').trim_matches('"'));
+            if target.is_absolute()
+                && target
+                    .extension()
+                    .is_some_and(|e| e.eq_ignore_ascii_case("exe"))
+                && target.is_file()
+            {
+                map.insert(
+                    id,
+                    InstalledApp {
+                        name: stem.into(),
+                        launch_target: target.to_string_lossy().into_owned(),
+                        source: "app-paths".into(),
+                    },
+                );
+            }
+        }
+        let _ = unsafe { RegCloseKey(key) };
     }
 }
 

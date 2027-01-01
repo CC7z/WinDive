@@ -132,11 +132,13 @@ async fn command(
         }
     }
     #[cfg(windows)]
-    if launch {
+    if launch || text.len() <= 256 {
         let request = text.to_string();
-        return tokio::task::spawn_blocking(move || {
-            panel_apps().launch_inactive(&request)
-        }).await?;
+        if let Some(answer) = tokio::task::spawn_blocking(move || {
+            panel_apps().panel_launch(&request)
+        }).await?? {
+            return Ok(answer);
+        }
     }
     pool.ask(text, send).await
 }

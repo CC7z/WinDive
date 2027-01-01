@@ -472,7 +472,14 @@ impl FreePool {
         let lower = prompt.to_lowercase();
         let req = TurnRequest {
             prompt: prompt.into(), model: String::new(), images: vec![],
-            system_prompt: "Kısa ve doğrudan Türkçe yanıt ver. Yalnızca metinle yanıt verebilirsin. Bilgisayara erişimin yok. İşlem yaptığını iddia etme.".into(),
+            system_prompt: concat!(
+                "BörüAI Windows panelinin sohbet bileşenisin. Kısa ve doğrudan Türkçe yanıt ver. ",
+                "Panel kurulu uygulamaları ve Steam oyunlarını yerel olarak başlatabilir, not alabilir, ",
+                "hesap yapabilir ve kaydedilmiş görevleri çalıştırabilir. Bu mesaj sohbet aşamasına geldi. ",
+                "İşlem sonucu veya ekran verisi almadın. Bir işlemi yaptığını veya uygulamanın kurulu olduğunu varsayma. ",
+                "Uygulama açılması istenirse tam adını sor veya 'CapCut aç' gibi bir panel komutu öner. ",
+                "BörüAI'ın bilgisayara erişimi olmadığını söyleme. Desteklenmeyen işlemlerde sınırı açıkça belirt."
+            ).into(),
             effort: ReasoningEffort::Low, codex_fast:false, new_session:true,
             prefer_strong: words > 40 || ["analiz et","karşılaştır","ayrıntılı","kod yaz","planla"].iter().any(|s| lower.contains(s)),
         };

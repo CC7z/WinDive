@@ -52,6 +52,10 @@ fn requests(text: &str) -> Option<Request> {
         "acsana",
         "acin",
         "baslatin",
+        "acarmisin",
+        "acabilirmisin",
+        "open",
+        "launch",
     ];
     if w.iter().any(|v| {
         matches!(
@@ -184,20 +188,62 @@ fn resolve(apps: &[InstalledApp], raw: &str) -> Result<(String, String)> {
     ))
 }
 
+// Only match a complete installed name. Questions and arbitrary paths stay out.
+fn bare_target(apps: &[InstalledApp], text: &str) -> Result<Option<(String, String)>> {
+    let raw = text.trim().trim_end_matches(['.', '!']).trim();
+    if raw.is_empty()
+        || raw.len() > 256
+        || is_self_app_name(raw)
+        || !raw
+            .chars()
+            .all(|c| c.is_alphanumeric() || " '-_+#&’".contains(c))
+    {
+        return Ok(None);
+    }
+    let key = compact(raw);
+    let id = match key.as_str() {
+        "chrome" => "googlechrome",
+        "edge" => "microsoftedge",
+        "vscode" => "visualstudiocode",
+        "wp" => "whatsapp",
+        "notdefteri" | "hesapmakinesi" | "dosyagezgini" | "calc" | "notepad" | "explorer" => {
+            return resolve(apps, raw).map(Some);
+        }
+        "" => return Ok(None),
+        _ => &key,
+    };
+    let mut found = apps.iter().filter(|app| compact(&app.name) == id);
+    let Some(app) = found.next() else {
+        return Ok(None);
+    };
+    ensure!(
+        found.next().is_none(),
+        "Birden fazla eşleşme var. Uygulamanın tam adını söyle."
+    );
+    Ok(Some((app.name.clone(), app.launch_target.clone())))
+}
+
 #[cfg(windows)]
 impl AppCatalog {
     pub fn panel_launch_request(text: &str) -> bool {
         requests(text).is_some()
     }
 
-    pub fn launch_inactive(&self, text: &str) -> Result<String> {
-        let request =
-            requests(text).ok_or_else(|| anyhow!("Uygulama adını ve aç komutunu söyle."))?;
+    pub fn panel_launch(&self, text: &str) -> Result<Option<String>> {
+        let target = bare_target(&self.apps.read(), text)?;
+        if let Some((name, target)) = target {
+            super::platform::launch_inactive(&target)?;
+            return Ok(Some(format!("{name} için açma isteği gönderildi.")));
+        }
+        let Some(request) = requests(text) else {
+            return Ok(None);
+        };
         run_request(
             request,
             &self.apps.read().clone(),
             super::platform::launch_inactive,
         )
+        .map(Some)
     }
 }
 
@@ -314,6 +360,33 @@ fn steam_manifest_uses_numeric_id_from_another_library() {
         resolve(&games, "robrun'u").unwrap().1,
         "steam://rungameid/891234"
     );
+}
+
+#[test]
+fn bare_names_use_the_catalog_without_guessing() {
+    let apps = ["CapCut", "My Studio", "Visual Studio Code"].map(|name| InstalledApp {
+        name: name.into(),
+        launch_target: format!("{name}.lnk"),
+        source: "test".into(),
+    });
+    for (input, expected) in [
+        ("CapCut", "CapCut"),
+        ("cap cut.", "CapCut"),
+        ("MY Studio", "My Studio"),
+        ("VS Code", "Visual Studio Code"),
+    ] {
+        assert_eq!(bare_target(&apps, input).unwrap().unwrap().0, expected);
+    }
+    for input in [
+        "CapCut?",
+        "CapCut nedir",
+        "CapCut açma",
+        "cap",
+        "CapCut.exe /x",
+        "BörüAI",
+    ] {
+        assert!(bare_target(&apps, input).unwrap().is_none());
+    }
 }
 
 #[test]
