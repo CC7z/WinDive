@@ -17,11 +17,14 @@ fn normalize(s: &str) -> String {
         .replace('’', "'")
 }
 
-fn requests(text: &str) -> Option<Vec<String>> {
+struct Request {
+    names: Vec<String>,
+    alternatives: bool,
+}
+
+fn requests(text: &str) -> Option<Request> {
     let raw = boruai_core::turkish::addressed(text).unwrap_or(text);
-    let s = normalize(raw)
-        .replace(',', " ve ")
-        .replace(" ve  ve ", " ve ");
+    let s = normalize(raw).replace(',', " ve ").replace("ya da", "veya");
     let words = s
         .trim_end_matches(|c: char| c.is_whitespace() || ".!?".contains(c))
         .split_whitespace()
@@ -65,7 +68,12 @@ fn requests(text: &str) -> Option<Vec<String>> {
     }) {
         return None;
     }
-    if verbs.contains(w.last()?) {
+    if matches!(
+        w,
+        [.., "acmani" | "baslatmani" | "calistirmani", "istiyorum"]
+    ) {
+        w = &w[..w.len() - 2]
+    } else if verbs.contains(w.last()?) {
         w = &w[..w.len() - 1]
     } else if verbs.contains(w.first()?) {
         w = &w[1..]
@@ -78,6 +86,8 @@ fn requests(text: &str) -> Option<Vec<String>> {
         if matches!(
             word,
             "ve" | "ile"
+                | "veya"
+                | "yahut"
                 | "da"
                 | "de"
                 | "daha"
@@ -104,7 +114,10 @@ fn requests(text: &str) -> Option<Vec<String>> {
             name.push(word)
         }
     }
-    Some(names)
+    Some(Request {
+        names,
+        alternatives: w.contains(&"veya") || w.contains(&"yahut"),
+    })
 }
 
 fn compact(s: &str) -> String {
@@ -177,32 +190,50 @@ impl AppCatalog {
         requests(text).is_some()
     }
 
-    #[cfg(windows)]
     pub fn launch_inactive(&self, text: &str) -> Result<String> {
-        let names =
+        let request =
             requests(text).ok_or_else(|| anyhow!("Uygulama adını ve aç komutunu söyle."))?;
-        ensure!(
-            (1..=8).contains(&names.len()),
-            "Bir ile sekiz uygulama adı söyle."
-        );
-        let mut sent = Vec::new();
-        let mut results = Vec::new();
-        for raw in names {
-            match resolve(&self.apps.read(), &raw) {
-                Ok((name, target)) if !sent.contains(&target) => {
-                    let msg = match super::platform::launch_inactive(&target) {
-                        Ok(()) => format!("{name} için açma isteği gönderildi."),
-                        Err(e) => format!("{name} başlatılamadı. {e}"),
-                    };
-                    sent.push(target);
-                    results.push(msg);
-                }
-                Ok(_) => {}
-                Err(e) => results.push(e.to_string()),
-            }
-        }
-        Ok(results.join("\n"))
+        run_request(
+            request,
+            &self.apps.read().clone(),
+            super::platform::launch_inactive,
+        )
     }
+}
+
+fn run_request(
+    request: Request,
+    apps: &[InstalledApp],
+    mut launch: impl FnMut(&str) -> Result<()>,
+) -> Result<String> {
+    let Request {
+        names,
+        alternatives,
+    } = request;
+    ensure!(
+        (1..=8).contains(&names.len()),
+        "Bir ile sekiz uygulama adı söyle."
+    );
+    let mut sent = Vec::new();
+    let mut results = Vec::new();
+    for raw in names {
+        match resolve(apps, &raw) {
+            Ok((name, target)) if !sent.contains(&target) => {
+                let msg = match launch(&target) {
+                    Ok(()) if alternatives => {
+                        return Ok(format!("{name} için açma isteği gönderildi."));
+                    }
+                    Ok(()) => format!("{name} için açma isteği gönderildi."),
+                    Err(e) => format!("{name} başlatılamadı. {e}"),
+                };
+                sent.push(target);
+                results.push(msg);
+            }
+            Ok(_) => {}
+            Err(e) => results.push(e.to_string()),
+        }
+    }
+    Ok(results.join("\n"))
 }
 
 fn field<'a>(data: &'a str, key: &str) -> Option<&'a str> {
@@ -259,6 +290,33 @@ pub(super) fn steam_games(root: &Path) -> Vec<InstalledApp> {
 }
 
 #[test]
+fn steam_manifest_uses_numeric_id_from_another_library() {
+    use std::fs;
+    let root = std::env::temp_dir().join(format!("boruai-steam-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let main = root.join("steamapps");
+    let library = root.join("Other library");
+    let other = library.join("steamapps");
+    fs::create_dir(&main).unwrap();
+    fs::create_dir_all(&other).unwrap();
+    let path = library.to_string_lossy().replace('\\', r"\\");
+    fs::write(
+        main.join("libraryfolders.vdf"),
+        format!(r#""path" "{path}""#),
+    )
+    .unwrap();
+    fs::write(other.join("appmanifest_891234.acf"), r#""name" "ROBRUN""#).unwrap();
+    fs::write(other.join("appmanifest_bad.acf"), r#""name" "Invalid""#).unwrap();
+    let games = steam_games(&root);
+    fs::remove_dir_all(&root).unwrap();
+    assert_eq!(games.len(), 1);
+    assert_eq!(
+        resolve(&games, "robrun'u").unwrap().1,
+        "steam://rungameid/891234"
+    );
+}
+
+#[test]
 fn panel_commands() {
     for text in [
         "Börü, Steam’i ve ROBRUN’u aç!",
@@ -266,7 +324,7 @@ fn panel_commands() {
         "Steam üzerinden ROBRUN'u açar mısın?",
         "Steam'den ROBRUN'u çalıştır",
     ] {
-        let names = requests(text).unwrap();
+        let names = requests(text).unwrap().names;
         assert_eq!(names.len(), 2);
         for (name, expected) in names.iter().zip(["Steam", "ROBRUN"]) {
             let apps = [InstalledApp {
@@ -286,4 +344,33 @@ fn panel_commands() {
     }
     assert!(resolve(&[], r"calc.exe /x").is_err());
     assert!(resolve(&[], "not defterini").is_ok());
+}
+
+#[test]
+fn launch_once_and_fall_back_only_for_alternatives() {
+    let apps = ["Steam", "ROBRUN"].map(|name| InstalledApp {
+        name: name.into(),
+        launch_target: name.into(),
+        source: "test".into(),
+    });
+    for (command, expected) in [
+        ("Steam'i veya ROBRUN'u aç", vec!["Steam"]),
+        ("Eksik ya da ROBRUN'u aç", vec!["ROBRUN"]),
+        (
+            "Steam ve Steam ve ROBRUN açmanı istiyorum",
+            vec!["Steam", "ROBRUN"],
+        ),
+        (
+            "Steam'i aç, sonra ROBRUN'u çalıştır",
+            vec!["Steam", "ROBRUN"],
+        ),
+    ] {
+        let mut started = Vec::new();
+        run_request(requests(command).unwrap(), &apps, |target| {
+            started.push(target.to_owned());
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(started, expected);
+    }
 }
